@@ -24,8 +24,8 @@ from langdata import (LANGS, GRID, STAGES, EN, DIP_EN, DIP_LABELS, DATA, QUICK, 
 from phonetics import PHON
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "Oct 25 2026"
-CACHE = "eyelingual-2026-10-25"
+VERSION = "Nov 30 2026"
+CACHE = "eyelingual-2026-11-30"
 WRITE_PHRASES = "--phrases" in sys.argv or "--all" in sys.argv
 
 DIP_SVGS = [
@@ -304,6 +304,7 @@ HOME = """<!DOCTYPE html>
          font-size:11.5px;line-height:1.65;color:var(--taupe-dim)}
   footer strong{color:var(--taupe);font-weight:600}
   footer a{color:var(--reflex);text-decoration:none}
+  footer a.tel{color:inherit;border-bottom:1px solid var(--line);white-space:nowrap}
   .meta{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
         font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;
         text-transform:uppercase;line-height:2}
@@ -318,10 +319,6 @@ HOME = """<!DOCTYPE html>
     <h1>Eyelingual</h1>
     <p class="tag">Ophthalmic Exam Phrase Cards</p>
     <p class="scope">Brought to you by Danlin Zeng, MSc; Kim Papp, MD; Lele Xiao, MD.</p>
-    <p class="scope">
-      History, consent, and results go through a professional interpreter — PHSA Provincial
-      Language Service, <a href="tel:+18772282557">1-877-228-2557</a>.
-    </p>
   </header>
 
   <p class="pick">Pick a language</p>
@@ -330,8 +327,13 @@ __TILES__
   </div>
 
   <footer>
-    <strong>How to use.</strong> Pick a language, tap a phrase to fill the screen, hold it up
+    <strong>How to use</strong><br>
+    Pick a language, tap a phrase to fill the screen, hold it up
     for the patient. Tap the speaker to play it aloud. This page works with no signal.<br><br>
+    <strong>Interpreters</strong><br>
+    History, consent, and results go through a professional interpreter. In BC: PHSA
+    Provincial Language Service, <a class="tel" href="tel:+18772282557">1-877-228-2557</a>.
+    Outside BC, use your hospital or health authority's interpreter service.<br><br>
     <strong>Found an error?</strong> <a href="mailto:danlinz@student.ubc.ca?subject=Eyelingual%20%E2%80%94%20Website%20error">Report a correction</a>.
     Nothing on this site is collected, stored, or transmitted.
     <div class="meta">
