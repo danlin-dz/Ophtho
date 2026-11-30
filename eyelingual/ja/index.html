@@ -324,7 +324,7 @@
   footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 44px;font-size:11.5px;line-height:1.65;color:var(--taupe-dim)}
   footer strong{color:var(--taupe);font-weight:600}
   footer a{color:var(--reflex);text-decoration:none}
-  footer a.tel{color:inherit;border-bottom:1px solid var(--line);white-space:nowrap}
+  footer a.tel,footer a.quiet{color:inherit;border-bottom:1px solid var(--line);white-space:nowrap}
   .meta{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;line-height:2}
 
   .empty{display:none;padding:40px 0;text-align:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe-dim)}
@@ -367,7 +367,7 @@
     Outside BC, use your hospital or health authority's interpreter service.<br><br>
     <strong>No sound?</strong> Playback falls back to the phone's own Japanese voice, and not
     every device has one. iPhone and iPad: Settings → Accessibility → Spoken Content → Voices.<br><br>
-    <strong>Found an error?</strong> <a href="mailto:danlinz@student.ubc.ca?subject=Eyelingual%20—%20Japanese%20correction">Report a correction</a>.
+    <strong>Found an error?</strong> <a class="quiet" href="mailto:danlinz@student.ubc.ca?subject=Eyelingual%20—%20Japanese%20correction">Report a correction</a>.
     Nothing on this page is collected, stored, or transmitted.
     <div class="meta">
       Last Updated: <span id="vTag">—</span><br>
@@ -494,6 +494,45 @@ const $ = id => document.getElementById(id);
 const list = $("list"), chips = $("chips");
 
 $("vTag").textContent = VERSION;
+/* Optical alignment of the title. Aligning the outermost ink still looks off:
+   a T crossbar or a thin first stroke sits at the edge while the letter's
+   weight starts further right. So both lines are drawn to a canvas and
+   aligned where their ink weight begins (first 3% of the column mass), 70% of the way from the outer edge. */
+function inkEdge(el, txt){
+  const cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
+  const c = document.createElement("canvas"), pad = size;
+  c.width = Math.ceil(size * (txt.length + 2) * 1.2); c.height = Math.ceil(size * 2.4);
+  const x = c.getContext("2d");
+  x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if("letterSpacing" in x) x.letterSpacing = cs.letterSpacing;
+  x.textBaseline = "middle"; x.fillStyle = "#000";
+  x.fillText(txt, pad, c.height / 2);
+  const d = x.getImageData(0, 0, c.width, c.height).data, cols = new Float64Array(c.width);
+  let tot = 0;
+  for(let px = 3, i = 0; px < d.length; px += 4, i++){ const a = d[px]; if(a){ cols[i % c.width] += a; tot += a; } }
+  if(!tot) return 0;
+  let run = 0;
+  for(let col = 0; col < c.width; col++){ run += cols[col]; if(run >= tot * .03) return col - pad; }
+  return 0;
+}
+function alignTitle(){
+  const h = document.querySelector("h1"), en = h && h.querySelector(".en");
+  if(!h || !en) return;
+  try{
+    const nat = h.firstChild.textContent.trim(), eng = en.textContent.toUpperCase();
+    // Outermost-ink alignment (edge) and weight alignment (mass); settle 70% of
+    // the way toward weight, which reads as aligned without looking indented.
+    const ctx = document.createElement("canvas").getContext("2d");
+    const edge = el=>txt=>{ const cs = getComputedStyle(el);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      return -ctx.measureText(txt).actualBoundingBoxLeft; };
+    const offEdge = edge(h)(nat) - edge(en)(eng);
+    const offMass = inkEdge(h, nat) - inkEdge(en, eng);
+    const off = Math.max(offEdge, offEdge + (offMass - offEdge) * .7);
+    en.style.paddingLeft = off > 0.5 ? off.toFixed(1) + "px" : "";
+  }catch(e){}
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(alignTitle);
 
 /* ---------- build ---------- */
 STAGES.forEach(st=>{
